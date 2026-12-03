@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-03T16:21:04.468219Z",
+  "_captured_run_id": "r_f980e34505fb478aa74d572f76d08ec7",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROC FREQ statement used.",
+    "NOTE: Table PROJET.DATA_ANOVA created, with 15 rows and 3 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

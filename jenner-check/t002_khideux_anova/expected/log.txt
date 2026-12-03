@@ -1,0 +1,107 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* mock extract with the column shape of Projet.data_global (all character, as imported) */
+4          libname Projet '.';
+NOTE: Library PROJET assigned path=..
+5          data Projet.data_global;
+6            length Num_Acc $12 id_vehicule $10 dep $3 agg $1 lum $1 atm $1 surf $1 catu $1 grav $1 sexe $1 mois $2 jour $2 com $5;
+7            infile datalines dsd dlm=' ';
+8            input Num_Acc $ id_vehicule $ dep $ agg $ lum $ atm $ surf $ catu $ grav $ sexe $ mois $ jour $ com $;
+9          datalines;
+70         ;
+71         run;
+NOTE: DATA PROJET.DATA_GLOBAL
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set PROJET.DATA_GLOBAL has 60 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+72
+73         /* ----------------------------------------- */
+74
+75         /* 1. --- Test d'indépendance entre deux variables qualitatives --- */
+76
+77         /*    Var1 : catu (catégorie usager 1: Conducteur, 2: Passager, 3: Piéton)
+78         	  Var2 : grav (gravité de l'accident 1: Indemne, 2: Tué, 3: Blessé Hospitalisé, 4: Bléssé Léger)
+79
+80           Nous allons réaliser un test du Khi-deux avec les hypothèses suivantes :
+81         	H0 : Il existe un lien entre la catégorie de l'usager et la gravité de l'accident
+82         	H1 : Il n'existe pas de lien
+83
+84             Tout d'abord, on catégorise nos données pour qu'elles aient le même nombre de modalités.
+85         On va regrouper la modalité 1 et 4 de la variable grav dans un groupe "Accident léger", et les
+86         modalités 2 et 3 dans "Accident grave". De même, nous allons exclure les piétions de l'analyse.
+87
+88         */
+89
+90         data Projet.data_khideux;
+91         	 set Projet.data_global;
+92
+93         	 KEEP Num_Acc id_vehicule catu_nom cate_grav;
+94
+95         	 IF grav = '1' THEN cate_grav = 'Accident leger';
+96         	 ELSE IF grav = '4' THEN cate_grav = 'Accident leger';
+97         	 ELSE IF grav = '2' THEN cate_grav = 'Accident grave';
+98         	 ELSE IF grav = '3' THEN cate_grav = 'Accident grave';
+99
+100        	 IF catu = '1' THEN catu_nom = 'Conducteur';
+101        	 ELSE IF catu = '2' THEN catu_nom = 'Passager';
+102
+103        	 WHERE (grav = '1' OR grav = '2' OR grav = '3' OR grav = '4')
+104        	 AND (catu = '1' OR catu = '2');
+105
+106        run;
+NOTE: DATA PROJET.DATA_KHIDEUX
+
+
+NOTE: There were 32 observations read from the data set PROJET.DATA_GLOBAL.
+      WHERE grav in ('1', '2', '3', '4') and catu in ('1', '2');
+NOTE: The data set PROJET.DATA_KHIDEUX has 32 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+107
+108        proc freq data = Projet.data_khideux;
+109        tables catu_nom*cate_grav /chisq EXPECTED DEVIATION NOROW NOCOL ;
+110        /* On affiche les effectifs théoriques et les écarts
+111        Si l'effectif observé est supérieur à l'effectif théorique,
+112        on peut supposer que les deux modalités étudiées ne sont pas indépendantes.*/
+113        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+114
+115
+116        /* 2. --- ANOVA --- */
+117        /*Création d'un dataframe avec uniquement les données concernées*/
+118        /*On prend les département où il y a le plus d'accidents*/
+119
+120        proc sql;
+121        	Create Table Projet.Data_ANOVA as
+122        		Select count(distinct(Num_Acc)) as nb_accidents,
+123        		dep,
+124        		case when sexe = '1' then 'Homme'
+125        		     when sexe = '2' then 'Femme'
+126        		end as sexe_name
+127        		from Projet.Data_global
+128        		where dep in ('75','93','13','94','69','92','91','33','59','95')
+129        		and sexe in ('1','2')
+130        		group by dep, sexe_name
+131        		order by dep;
+132        quit;
+NOTE: PROC SQL 
+
+NOTE: Table PROJET.DATA_ANOVA created, with 15 rows and 3 columns.
+NOTE: PROC SQL statement used.
+133
+134        PROC ANOVA DATA=Projet.Data_ANOVA ;
+135             CLASS sexe_name ;
+136             MODEL nb_accidents=sexe_name ;
+137
+138
+NOTE: PROC ANOVA data=PROJET.DATA_ANOVA
+
+NOTE: ODS plot written: ./ods_output/anova_boxplot.svg
+NOTE: ODS plot written: ./ods_output/anova_diagnostics.svg

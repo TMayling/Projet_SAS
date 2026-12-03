@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_khideux_anova",
+  "source_file": "Projet_Final.sas",
+  "source_blob_sha": "69f2ea43b14fc95e0b0b9a7b11868ebba89ef995",
+  "source_commit": "f4e3d60639c436cf4a859f3fb029666732282c42",
+  "notes": "Chi-square test (data_khideux + PROC FREQ) and the nb_accidents ANOVA from Partie 3 run on a 60-row inline mock extract with the column shape of Projet.data_global; LIBNAME rewritten to the working directory, imports replaced by inline data."
+}

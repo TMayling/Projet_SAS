@@ -1,0 +1,74 @@
+                                                   The Jenner System              16:20 Thursday, December 3, 2026     1
+
+                                                   The FREQ Procedure
+
+                                             Table of catu_nom by cate_grav
+
+                                          catu_nom     cate_grav
+
+                                          Frequency |
+                                          Expected  |
+                                          Deviation |
+                                          Percent   |Accident|Accident|  Total
+                                                    | grave  | leger  |
+                                          ----------+--------+--------+
+                                          Conducteur|     11 |      6 |     17
+                                                    | 11.156 | 5.8438 |
+                                                    | -0.156 | 0.1563 |
+                                                    |  34.38 |  18.75 |  53.13
+                                          ----------+--------+--------+
+                                          Passager  |     10 |      5 |     15
+                                                    | 9.8438 | 5.1563 |
+                                                    | 0.1563 | -0.156 |
+                                                    |  31.25 |  15.63 |  46.88
+                                          ----------+--------+--------+
+                                          Total           21       11       32
+                                                       65.63    34.38   100.00
+
+                                     Statistics for Table of catu_nom by cate_grav
+
+                                 Statistic                     DF       Value      Prob
+                                 ------------------------------------------------------
+                                 Chi-Square                     1      0.0136    0.9072
+                                 Likelihood Ratio Chi-Square    1      0.0136    0.9072
+                                 Continuity Adj. Chi-Square     1      0.0000    1.0000
+                                 Mantel-Haenszel Chi-Square     1      0.0132    0.9087
+                                 Phi Coefficient                      -0.0206
+                                 Contingency Coefficient               0.0206
+                                 Cramer's V                           -0.0206
+
+                                           Fisher's Exact Test
+                                           ----------------------------------
+                                           Cell (1,1) Frequency (F)        11
+                                           Left-sided Pr <= F          0.6017
+                                           Right-sided Pr >= F         0.6864
+
+                                           Table Probability (P)       0.2880
+                                           Two-sided Pr <= P           1.0000
+
+                                                    Sample Size = 32
+
+                                                   The Jenner System              16:20 Thursday, December 3, 2026     2
+
+
+                                                  The ANOVA Procedure
+                                                Class Level Information     
+
+                                            Class        Levels  Values     
+                                            ---------  --------  -----------
+                                            sexe_name         2  Femme Homme
+
+                                         Number of Observations Read        15
+                                         Number of Observations Used        15
+
+                                            Dependent Variable: nb_accidents
+
+                    Source                  DF  Sum of Squares     Mean Square    F Value     Pr > F
+                    --------------------------------------------------------------------------------
+                    sexe_name                1          0.1778          0.1778       0.65     0.4346
+                    Error                   13          3.5556          0.2735
+                    Corrected Total         14          3.7333
+
+                                    R-Square: 0.0476  Root MSE: 0.5230  Mean: 1.4667
+
+

@@ -1,0 +1,110 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* mock extract with the column shape of Projet.data_global (all character, as imported) */
+4          libname Projet '.';
+NOTE: Library PROJET assigned path=..
+5          data Projet.data_global;
+6            length Num_Acc $12 id_vehicule $10 dep $3 agg $1 lum $1 atm $1 surf $1 catu $1 grav $1 sexe $1 mois $2 jour $2 com $5;
+7            infile datalines dsd dlm=' ';
+8            input Num_Acc $ id_vehicule $ dep $ agg $ lum $ atm $ surf $ catu $ grav $ sexe $ mois $ jour $ com $;
+9          datalines;
+70         ;
+71         run;
+NOTE: DATA PROJET.DATA_GLOBAL
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set PROJET.DATA_GLOBAL has 60 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+72
+73         /* --- 1. Nombre d'accidents par département et par localisation ---*/
+74         /* PROC SAS */
+75
+76         PROC TABULATE DATA = Projet.data_global;
+77            class dep agg;
+78            tables dep='', N = 'Nb_accident'*agg='Agglomeration' N='Total';
+79         RUN;
+NOTE: PROC TABULATE
+80
+81         /* PROC SQL */
+82         /* Départements avec le plus d'accidents */
+83         PROC SQL;
+84         title 'Départements avec le plus d''accidents';
+85         SELECT dep,
+86         count(distinct Num_acc) as nb_accidents
+87         from Projet.data_global
+88         group by dep
+89         order by nb_accidents desc;
+90         QUIT;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+91
+92         /* Plus d'accidents en agglomération que hors agglomération */
+93         PROC SQL;
+94         SELECT count(distinct Num_acc) as nb_accidents,
+95         agg
+96         from Projet.data_global
+97         group by agg
+98         order by nb_accidents desc;
+99         QUIT;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+100
+101
+102        PROC TABULATE DATA = Projet.data_global;
+103           title '% d''accidents en fonction de la météo';
+104           class atm;
+105           keylabel pctn = " " ; /*Supprime l'en-tête PCTN*/
+106           tables atm='Conditions météorologiques' * pctn;
+107        RUN;
+NOTE: PROC TABULATE
+108                /*Nombre d'accident en fonction de l'état du sol*/
+109        PROC TABULATE DATA = Projet.data_global;
+110           title '% d''accidents en fonction de l''état de la route';
+111           class surf;
+112           keylabel pctn = " " ; /*Supprime l'en-tête pctn*/
+113           tables surf='Etat de la route' * pctn;
+114        RUN;
+NOTE: PROC TABULATE
+115        /* --- Communes avec le plus d'accidents --- */
+116        PROC SQL OUTOBS=15;
+117        SELECT
+118        com,
+119        count(distinct Num_Acc) as nb_accidents
+120        from Projet.data_global
+121        group by com
+122        order by nb_accidents desc;
+123        QUIT;
+NOTE: PROC SQL 
+
+WARNING: Statement terminated early due to OUTOBS=15 option.
+NOTE: PROC SQL statement used.
+124
+125        /* --- Nombre d'accidents, de véhicules et de victimes recensés ---*/
+126        PROC SQL;
+127        SELECT count(distinct Num_acc) as nb_accidents,
+128        count(distinct id_vehicule) as nb_vehicules,
+129        count(id_vehicule) as nb_victimes
+130        from Projet.data_global;
+131        QUIT;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+132
+133        /* --- Nombre d'accidents selon le jour du mois --- */
+134        proc SQL;
+135        select
+136        jour,
+137        count(distinct(Num_Acc)) as nb_accidents
+138        from Projet.data_global
+139        group by jour
+140        order by nb_accidents DESC;
+141        quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
