@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-03T16:21:04.467896Z",
+  "_captured_run_id": "r_02cf1e0b0b7d4ef298d084b8f7c7a74f",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: PROC TABULATE",
+    "NOTE: PROC SQL statement used."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Statement terminated early due to OUTOBS=15 option."
+    ]
+  }
+}
